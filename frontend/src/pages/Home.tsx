@@ -1,8 +1,9 @@
 import { useState } from "react";
-import CodeEditor from "../components/Editor";
-import Output from "../components/Output";
-import RunButton from "../components/RunButton";
-import { fixCode, runCode, type RunResult } from "../services/api";
+import CodeEditor from "../components/CodeEditor";
+import Output from "../components/OutputPanel";
+import RunButton from "../components/InputPanel";
+import { fixCode, runCode, } from "../services/api";
+import {type ExecutionResult} from "../types/index.ts"
 
 const starter = `public class Main {
     public static void main(String[] args) {
@@ -15,7 +16,7 @@ const starter = `public class Main {
 export default function Home() {
   const [code, setCode] = useState(starter);
   const [input, setInput] = useState("");
-  const [result, setResult] = useState<RunResult | null>(null);
+  const [result, setResult] = useState<ExecutionResult | null>(null);
   const [running, setRunning] = useState(false);
   const [fixing, setFixing] = useState(false);
   const [agentMessage, setAgentMessage] = useState("");
@@ -27,11 +28,11 @@ export default function Home() {
       setResult(await runCode(code, input));
     } catch (error) {
       setResult({
-        success: false,
-        status: "system_error",
-        output: "",
-        error: error instanceof Error ? error.message : "Request failed.",
-        durationMs: 0,
+        status: "error",
+        stdout: "",
+        stderr: error instanceof Error ? error.message : "Request failed.",
+        exitCode: 0,
+        timedOut:false
       });
     } finally {
       setRunning(false);
